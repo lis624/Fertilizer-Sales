@@ -196,17 +196,6 @@ async function farmerCancelOrder(orderId) {
   }
 }
 
-// 发起微信支付：返回 { ok, payment } 或 { ok:false, message }
-async function createPayment(orderId) {
-  try {
-    const res = await wx.cloud.callFunction({ name: 'pay', data: { orderId } });
-    return (res && res.result) || { ok: false, message: '支付服务异常' };
-  } catch (e) {
-    console.error('调用 pay 云函数失败', e);
-    return { ok: false, message: '支付服务未部署或网络异常' };
-  }
-}
-
 /* ---------------- 客户 ---------------- */
 
 async function getCustomers() {
@@ -242,7 +231,6 @@ module.exports = {
   finishOrder,
   cancelOrder,
   farmerCancelOrder,
-  createPayment,
   getCustomers,
   getCustomer,
   saveCustomer,

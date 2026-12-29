@@ -1,6 +1,5 @@
 const store = require('../../utils/store.js');
 const util = require('../../utils/util.js');
-const payConfig = require('../../utils/payConfig.js');
 
 Page({
   data: {
@@ -9,11 +8,7 @@ Page({
     payText: '',
     statusText: '',
     statusCls: 'pending',
-    canPay: false,
-    canCancel: false,
-    payMode: payConfig.PAY_MODE,
-    payQrImage: payConfig.PAY_QR_IMAGE,
-    showPayQr: false
+    canCancel: false
   },
 
   onLoad(options) {
@@ -51,8 +46,7 @@ Page({
         statusText = '已完成';
         statusCls = 'done';
       }
-      const payText = order.payStatus === 'paid' ? '已收款' : '待付款';
-      const canPay = isNormal && order.payStatus !== 'paid' && !!order.customerOpenid;
+      const payText = order.payStatus === 'paid' ? '已收款' : '未收款';
       const canCancel = isNormal && progress === 'pending' && order.payStatus !== 'paid';
       this.setData({
         order,
@@ -60,7 +54,6 @@ Page({
         payText,
         statusText,
         statusCls,
-        canPay,
         canCancel
       });
     } catch (e) {
@@ -95,90 +88,5 @@ Page({
         }
       }
     });
-  },
-
-  // 个人收款码模式：打开收款码弹窗
-  onShowPayQr() {
-    this.setData({ showPayQr: true });
-  },
-
-  onClosePayQr() {
-    this.setData({ showPayQr: false });
-  },
-
-  // 阻止点击弹窗内容时关闭弹窗
-  noop() {},
-
-  // 复制订单号，方便农户付款时粘贴到备注
-  onCopyOrderNo() {
-    if (!this.data.order) return;
-    wx.setClipboardData({
-      data: this.data.order.orderNo,
-      success: function () {
-        wx.showToast({ title: '订单号已复制', icon: 'success' });
-      }
-    });
-  },
-
-  // 保存收款码图片到相册
-  onSaveQr() {
-    wx.getImageInfo({
-      src: payConfig.PAY_QR_IMAGE,
-      success: function (res) {
-        wx.saveImageToPhotosAlbum({
-          filePath: res.path,
-          success: function () {
-            wx.showToast({ title: '已保存到相册', icon: 'success' });
-          },
-          fail: function (err) {
-            console.log('保存收款码失败', err);
-            wx.showToast({ title: '保存失败，请长按图片保存', icon: 'none' });
-          }
-        });
-      },
-      fail: function (err) {
-        console.error('读取收款码图片失败', err);
-        wx.showToast({ title: '收款码未配置，请联系经销商', icon: 'none' });
-      }
-    });
-  },
-
-  // 微信支付模式：云函数统一下单后拉起收银台，最终结果以支付回调为准
-  async onPay() {
-    if (this.paying) return;
-    this.paying = true;
-    wx.showLoading({ title: '发起支付中' });
-    try {
-      const res = await store.createPayment(this.orderId);
-      wx.hideLoading();
-      if (!res.ok) {
-        wx.showToast({ title: res.message || '发起支付失败', icon: 'none' });
-        return;
-      }
-      const payment = res.payment || {};
-      wx.requestPayment({
-        timeStamp: payment.timeStamp,
-        nonceStr: payment.nonceStr,
-        package: payment.package,
-        signType: payment.signType || 'MD5',
-        paySign: payment.paySign,
-        success: () => {
-          wx.showToast({ title: '支付成功', icon: 'success' });
-          setTimeout(() => this.loadData(), 1200);
-        },
-        fail: (err) => {
-          console.log('支付未完成', err);
-          if (!err || !err.errMsg || err.errMsg.indexOf('cancel') === -1) {
-            wx.showToast({ title: '支付未完成', icon: 'none' });
-          }
-        }
-      });
-    } catch (e) {
-      wx.hideLoading();
-      console.error('发起支付失败', e);
-      wx.showToast({ title: '发起支付失败，请重试', icon: 'none' });
-    } finally {
-      this.paying = false;
-    }
   }
 });

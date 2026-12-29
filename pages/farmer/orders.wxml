@@ -10,7 +10,7 @@
       <view class="order-no">订单号 {{item.orderNo}}</view>
       <view class="badges">
         <view class="pay-badge {{item.statusCls}}">{{item.statusText}}</view>
-        <view class="pay-badge {{item.payStatus === 'paid' ? 'paid' : 'unpaid'}}" wx:if="{{item.status === 'normal'}}">{{item.payStatus === 'paid' ? '已收款' : '待付款'}}</view>
+        <view class="pay-badge {{item.payStatus === 'paid' ? 'paid' : 'unpaid'}}" wx:if="{{item.status === 'normal'}}">{{item.payStatus === 'paid' ? '已收款' : '未收款'}}</view>
       </view>
     </view>
     <view class="order-items">{{item.itemsSummary}}</view>
