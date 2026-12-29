@@ -7,6 +7,7 @@
     <view class="info-row"><text class="label">下单时间</text><text>{{timeText}}</text></view>
     <view class="info-row"><text class="label">客户</text><text>{{order.customerName}}</text></view>
     <view class="info-row" wx:if="{{order.customerPhone}}"><text class="label">电话</text><text>{{order.customerPhone}}</text></view>
+    <view class="info-row" wx:if="{{order.address}}"><text class="label">地址</text><text>{{order.address}}</text></view>
     <view class="info-row" wx:if="{{order.remark}}"><text class="label">备注</text><text>{{order.remark}}</text></view>
   </view>
 

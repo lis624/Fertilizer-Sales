@@ -1,4 +1,5 @@
 const store = require('../../utils/store.js');
+const auth = require('../../utils/auth.js');
 
 Page({
   data: {
@@ -13,6 +14,7 @@ Page({
   },
 
   async onLoad(options) {
+    if (!(await auth.requireStaff())) return;
     if (options.id) {
       wx.setNavigationBarTitle({ title: '编辑客户' });
       try {

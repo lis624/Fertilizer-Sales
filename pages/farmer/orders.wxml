@@ -1,0 +1,21 @@
+<view class="container farmer-orders">
+  <view wx:if="{{loaded && list.length === 0}}" class="empty">
+    <view>还没有订单</view>
+    <view class="empty-tip">去「选购」页挑选商品下单吧</view>
+    <view class="go-btn" bindtap="goHome">去选购</view>
+  </view>
+
+  <view wx:for="{{list}}" wx:key="_id" class="card" data-id="{{item._id}}" bindtap="goDetail">
+    <view class="order-top">
+      <view class="order-no">订单号 {{item.orderNo}}</view>
+      <view class="pay-badge {{item.status === 'returned' ? 'returned' : (item.payStatus === 'paid' ? 'paid' : 'unpaid')}}">{{item.status === 'returned' ? '已退货' : (item.payStatus === 'paid' ? '已收款' : '待付款')}}</view>
+    </view>
+    <view class="order-items">{{item.itemsSummary}}</view>
+    <view class="order-bottom">
+      <view class="order-time">{{item.timeText}}</view>
+      <view class="order-amount">¥{{item.totalAmount}}</view>
+    </view>
+  </view>
+</view>
+
+<farmer-tabbar active="orders" />

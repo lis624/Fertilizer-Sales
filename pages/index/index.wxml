@@ -1,8 +1,10 @@
-<view class="container">
+<view wx:if="{{!ready}}" class="empty">正在识别身份...</view>
+
+<view class="container" wx:if="{{ready}}">
   <view class="hero">
     <view class="hero-label">今日销售额（元）</view>
     <view class="hero-amount">{{todayAmount}}</view>
-    <view class="hero-sub">今日共 {{todayOrders}} 笔订单</view>
+    <view class="hero-sub">今日共 {{todayOrders}} 笔订单<text wx:if="{{roleLabel}}"> · 当前身份：{{roleLabel}}</text></view>
   </view>
 
   <view class="stats">

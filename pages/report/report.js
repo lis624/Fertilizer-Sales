@@ -1,5 +1,6 @@
 const store = require('../../utils/store.js');
 const util = require('../../utils/util.js');
+const auth = require('../../utils/auth.js');
 
 Page({
   data: {
@@ -13,7 +14,8 @@ Page({
     topProducts: []
   },
 
-  onShow() {
+  async onShow() {
+    if (!(await auth.requireStaff())) return;
     this.loadData();
   },
 

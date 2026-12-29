@@ -1,4 +1,5 @@
 const store = require('../../utils/store.js');
+const auth = require('../../utils/auth.js');
 
 Page({
   data: {
@@ -9,6 +10,7 @@ Page({
   },
 
   async onLoad(options) {
+    if (!(await auth.requireStaff())) return;
     const productId = options.productId || '';
     try {
       const product = await store.getProduct(productId);

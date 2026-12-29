@@ -1,4 +1,5 @@
 const store = require('../../utils/store.js');
+const auth = require('../../utils/auth.js');
 
 Page({
   data: {
@@ -15,7 +16,8 @@ Page({
     totalAmount: '0.00'
   },
 
-  onShow() {
+  async onShow() {
+    if (!(await auth.requireStaff())) return;
     this.loadProducts();
   },
 

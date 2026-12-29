@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "化肥选购",
+  "usingComponents": {
+    "farmer-tabbar": "/components/farmer-tabbar/farmer-tabbar"
+  }
+}

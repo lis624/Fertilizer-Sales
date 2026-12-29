@@ -42,6 +42,7 @@
     "condition": false
   },
   "compileType": "miniprogram",
+  "cloudfunctionRoot": "cloudfunctions/",
   "libVersion": "3.0.0",
   "appid": "wx3427ee5a030bc4a9",
   "projectname": "Fertilizer-Sales",

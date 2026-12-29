@@ -1,4 +1,5 @@
 const store = require('../../utils/store.js');
+const auth = require('../../utils/auth.js');
 
 Page({
   data: {
@@ -13,7 +14,8 @@ Page({
     wx.setNavigationBarTitle({ title: selectMode ? '选择客户' : '客户管理' });
   },
 
-  onShow() {
+  async onShow() {
+    if (!(await auth.requireStaff())) return;
     this.loadData();
   },
 

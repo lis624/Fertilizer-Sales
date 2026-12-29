@@ -1,0 +1,65 @@
+<view class="container farmer-home">
+  <view class="welcome">
+    <view class="welcome-title">欢迎选购化肥</view>
+    <view class="welcome-sub">填写收货信息并选择商品，提交后经销商会尽快与您联系。</view>
+  </view>
+
+  <view class="card">
+    <view class="card-title">收货信息</view>
+    <view class="form-item">
+      <view class="form-label"><text class="req">*</text>姓名</view>
+      <input class="form-input" placeholder="请填写收货人姓名" value="{{customerName}}" bindinput="onNameInput" />
+    </view>
+    <view class="form-item">
+      <view class="form-label"><text class="req">*</text>联系电话</view>
+      <input class="form-input" type="number" placeholder="请填写联系电话" value="{{customerPhone}}" bindinput="onPhoneInput" />
+    </view>
+    <view class="form-item">
+      <view class="form-label">地址</view>
+      <input class="form-input" placeholder="选填，乡镇 / 村组 / 门牌" value="{{address}}" bindinput="onAddressInput" />
+    </view>
+    <view class="form-item">
+      <view class="form-label">备注</view>
+      <input class="form-input" placeholder="选填" value="{{remark}}" bindinput="onRemarkInput" />
+    </view>
+  </view>
+
+  <view class="card">
+    <view class="card-title">选择商品</view>
+    <input class="search" placeholder="搜索商品名称 / 品牌" value="{{keyword}}" bindinput="onSearch" />
+    <view wx:if="{{filteredList.length === 0}}" class="empty-small">
+      {{list.length === 0 ? '暂无在售商品' : '没有找到相关商品'}}
+    </view>
+  </view>
+
+  <view wx:for="{{filteredList}}" wx:key="_id" class="card product-row">
+    <view class="row-info">
+      <view class="row-name">{{item.name}} <text class="row-spec">{{item.spec}}</text></view>
+      <view class="row-sub">¥{{item.salePrice}}/袋 · 库存 {{item.stock}} 袋</view>
+    </view>
+    <view class="stepper">
+      <view class="step-btn minus" wx:if="{{item.qty > 0}}" data-id="{{item._id}}" bindtap="onMinus">−</view>
+      <view class="step-qty" wx:if="{{item.qty > 0}}">{{item.qty}}</view>
+      <view class="step-btn plus {{item.qty >= item.stock ? 'disabled' : ''}}" data-id="{{item._id}}" bindtap="onPlus">＋</view>
+    </view>
+  </view>
+
+  <view class="card id-card">
+    <view class="id-title">我的身份码</view>
+    <view class="id-tip">如需开通店员权限，请复制身份码发给管理员</view>
+    <view class="id-row">
+      <text class="id-text">{{openid || '获取中...'}}</text>
+      <view class="id-copy" bindtap="onCopyOpenid">复制</view>
+    </view>
+  </view>
+</view>
+
+<view class="bottom-bar">
+  <view class="bottom-left">
+    <view class="bottom-info">已选 {{selectedCount}} 袋</view>
+    <view class="bottom-total">合计 <text class="total-num">¥{{totalAmount}}</text></view>
+  </view>
+  <view class="submit-btn {{selectedCount === 0 ? 'disabled' : ''}}" bindtap="onSubmit">提交订单</view>
+</view>
+
+<farmer-tabbar active="home" />

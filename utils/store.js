@@ -138,11 +138,31 @@ async function getOrder(id) {
   }
 }
 
+// 农户端：查询当前微信用户自己的订单
+async function getMyOrders(openid) {
+  if (!openid) return [];
+  return fetchAll('orders', {
+    where: { customerOpenid: openid },
+    orderBy: { field: 'createTime', type: 'desc' }
+  });
+}
+
 /**
  * 创建销售订单并自动扣减库存
  * items: [{ productId, quantity, price }]
+ * customerOpenid / address / source 供农户端下单使用，管理端开单可不传
  */
-async function createOrder({ customerId, customerName, customerPhone, items, remark, payStatus }) {
+async function createOrder({
+  customerId,
+  customerName,
+  customerPhone,
+  items,
+  remark,
+  payStatus,
+  customerOpenid,
+  address,
+  source
+}) {
   if (!items || items.length === 0) return { ok: false, message: '请先选择商品' };
 
   const products = await getProducts();
@@ -190,6 +210,9 @@ async function createOrder({ customerId, customerName, customerPhone, items, rem
     customerId: customerId || '',
     customerName: (customerName || '').trim() || '散客',
     customerPhone: (customerPhone || '').trim(),
+    customerOpenid: customerOpenid || '',
+    address: (address || '').trim(),
+    source: source === 'farmer' ? 'farmer' : 'staff',
     items: orderItems,
     totalAmount: roundMoney(totalAmount),
     totalCost: roundMoney(totalCost),
@@ -294,6 +317,7 @@ module.exports = {
   addStockIn,
   getOrders,
   getOrder,
+  getMyOrders,
   createOrder,
   updatePayStatus,
   returnOrder,

@@ -1,0 +1,186 @@
+.farmer-home {
+  padding-bottom: 300rpx;
+}
+
+.welcome {
+  background: linear-gradient(135deg, #2c8a3e, #45a85a);
+  border-radius: 20rpx;
+  padding: 36rpx 32rpx;
+  color: #fff;
+  margin-bottom: 20rpx;
+}
+
+.welcome-title {
+  font-size: 40rpx;
+  font-weight: 700;
+}
+
+.welcome-sub {
+  font-size: 24rpx;
+  opacity: 0.88;
+  margin-top: 10rpx;
+  line-height: 1.5;
+}
+
+.search {
+  background: #f5f6f7;
+  border-radius: 10rpx;
+  height: 72rpx;
+  padding: 0 20rpx;
+  font-size: 26rpx;
+  margin-top: 8rpx;
+}
+
+.empty-small {
+  color: #999;
+  font-size: 24rpx;
+  text-align: center;
+  padding: 30rpx 0 10rpx;
+}
+
+.product-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.row-name {
+  font-size: 30rpx;
+  font-weight: 500;
+}
+
+.row-spec {
+  font-size: 22rpx;
+  color: #999;
+  font-weight: 400;
+}
+
+.row-sub {
+  font-size: 24rpx;
+  color: #888;
+  margin-top: 6rpx;
+}
+
+.stepper {
+  display: flex;
+  align-items: center;
+}
+
+.step-btn {
+  width: 56rpx;
+  height: 56rpx;
+  line-height: 52rpx;
+  text-align: center;
+  border-radius: 50%;
+  font-size: 36rpx;
+}
+
+.step-btn.plus {
+  background: #2c8a3e;
+  color: #fff;
+}
+
+.step-btn.plus.disabled {
+  background: #b7d8bd;
+}
+
+.step-btn.minus {
+  background: #fff;
+  color: #2c8a3e;
+  border: 1rpx solid #2c8a3e;
+  line-height: 54rpx;
+}
+
+.step-qty {
+  min-width: 60rpx;
+  text-align: center;
+  font-size: 30rpx;
+  font-weight: 600;
+}
+
+.id-card {
+  margin-top: 20rpx;
+}
+
+.id-title {
+  font-size: 26rpx;
+  color: #555;
+  margin-bottom: 8rpx;
+}
+
+.id-tip {
+  font-size: 22rpx;
+  color: #999;
+  margin-bottom: 14rpx;
+}
+
+.id-row {
+  display: flex;
+  align-items: center;
+}
+
+.id-text {
+  flex: 1;
+  font-size: 22rpx;
+  color: #666;
+  word-break: break-all;
+  margin-right: 16rpx;
+}
+
+.id-copy {
+  padding: 8rpx 26rpx;
+  border-radius: 8rpx;
+  border: 1rpx solid #2c8a3e;
+  color: #2c8a3e;
+  font-size: 24rpx;
+}
+
+.bottom-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 100rpx;
+  background: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20rpx 24rpx;
+  box-shadow: 0 -4rpx 16rpx rgba(0, 0, 0, 0.06);
+  z-index: 40;
+}
+
+.bottom-left {
+  flex: 1;
+}
+
+.bottom-info {
+  font-size: 24rpx;
+  color: #888;
+}
+
+.bottom-total {
+  font-size: 26rpx;
+  color: #333;
+  margin-top: 4rpx;
+}
+
+.total-num {
+  font-size: 36rpx;
+  font-weight: 700;
+  color: #e64340;
+}
+
+.submit-btn {
+  background: #2c8a3e;
+  color: #fff;
+  padding: 0 48rpx;
+  height: 80rpx;
+  line-height: 80rpx;
+  border-radius: 40rpx;
+  font-size: 30rpx;
+  font-weight: 500;
+}
+
+.submit-btn.disabled {
+  background: #b7d8bd;
+}

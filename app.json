@@ -10,7 +10,10 @@
     "pages/customers/list",
     "pages/customers/edit",
     "pages/stock/records",
-    "pages/report/report"
+    "pages/report/report",
+    "pages/farmer/home",
+    "pages/farmer/orders",
+    "pages/farmer/order-detail"
   ],
   "window": {
     "navigationBarBackgroundColor": "#2c8a3e",

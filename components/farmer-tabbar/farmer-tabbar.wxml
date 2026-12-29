@@ -1,0 +1,10 @@
+<view class="tabbar">
+  <view class="tab-item {{active === 'home' ? 'active' : ''}}" bindtap="goHome">
+    <view class="tab-icon">选</view>
+    <view class="tab-text">选购</view>
+  </view>
+  <view class="tab-item {{active === 'orders' ? 'active' : ''}}" bindtap="goOrders">
+    <view class="tab-icon">单</view>
+    <view class="tab-text">我的订单</view>
+  </view>
+</view>
