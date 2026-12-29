@@ -1,0 +1,38 @@
+<view class="container">
+  <view class="toolbar">
+    <input class="search" placeholder="搜索商品名称 / 品牌" value="{{keyword}}" bindinput="onSearch" confirm-type="search" />
+    <view class="add-btn" bindtap="goAdd">＋ 新增</view>
+  </view>
+
+  <view wx:if="{{list.length === 0}}" class="empty">
+    <view>{{keyword ? '没有找到相关商品' : '还没有商品'}}</view>
+    <view class="empty-tip">{{keyword ? '换个关键词试试' : '点击右上角「新增」录入商品'}}</view>
+  </view>
+
+  <view wx:for="{{list}}" wx:key="_id" class="card">
+    <view class="product-top">
+      <view class="product-name">{{item.name}}</view>
+      <view class="stock {{item.warningStock >= item.stock ? 'stock-low' : ''}}">
+        库存 {{item.stock}} 袋
+        <text wx:if="{{item.warningStock >= item.stock}}" class="tag">预警</text>
+      </view>
+    </view>
+
+    <view class="product-meta">
+      <text wx:if="{{item.category}}">{{item.category}}</text>
+      <text wx:if="{{item.brand}}"> · {{item.brand}}</text>
+      <text wx:if="{{item.spec}}"> · {{item.spec}}</text>
+    </view>
+
+    <view class="product-price">
+      <text>零售价 <text class="price">¥{{item.salePrice}}</text></text>
+      <text class="cost">进货价 ¥{{item.purchasePrice}}</text>
+    </view>
+
+    <view class="product-actions">
+      <view class="btn-plain" data-id="{{item._id}}" bindtap="goStockIn">入库</view>
+      <view class="btn-plain" data-id="{{item._id}}" bindtap="goEdit">编辑</view>
+      <view class="btn-plain danger" data-id="{{item._id}}" bindtap="onDelete">删除</view>
+    </view>
+  </view>
+</view>

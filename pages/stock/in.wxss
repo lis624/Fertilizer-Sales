@@ -1,0 +1,22 @@
+.product-name {
+  font-size: 34rpx;
+  font-weight: 600;
+}
+
+.product-meta {
+  font-size: 24rpx;
+  color: #888;
+  margin-top: 8rpx;
+}
+
+.current {
+  margin-top: 20rpx;
+  font-size: 28rpx;
+  color: #555;
+}
+
+.current .num {
+  color: #2c8a3e;
+  font-size: 36rpx;
+  font-weight: 700;
+}

@@ -1,0 +1,44 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/products/list",
+    "pages/products/edit",
+    "pages/stock/in",
+    "pages/order/create",
+    "pages/order/list",
+    "pages/order/detail"
+  ],
+  "window": {
+    "navigationBarBackgroundColor": "#2c8a3e",
+    "navigationBarTitleText": "化肥销售系统",
+    "navigationBarTextStyle": "white",
+    "backgroundColor": "#f5f6f7"
+  },
+  "tabBar": {
+    "color": "#999999",
+    "selectedColor": "#2c8a3e",
+    "backgroundColor": "#ffffff",
+    "borderStyle": "black",
+    "list": [
+      {
+        "pagePath": "pages/index/index",
+        "text": "工作台"
+      },
+      {
+        "pagePath": "pages/products/list",
+        "text": "商品"
+      },
+      {
+        "pagePath": "pages/order/create",
+        "text": "开单"
+      },
+      {
+        "pagePath": "pages/order/list",
+        "text": "订单"
+      }
+    ]
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json",
+  "lazyCodeLoading": "requiredComponents"
+}

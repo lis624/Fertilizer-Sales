@@ -1,0 +1,21 @@
+<view class="container">
+  <view class="card" wx:if="{{product}}">
+    <view class="product-name">{{product.name}}</view>
+    <view class="product-meta">{{product.category}} · {{product.brand}} · {{product.spec}}</view>
+    <view class="current">当前库存：<text class="num">{{product.stock}}</text> 袋</view>
+  </view>
+  <view class="card" wx:if="{{!product}}">商品不存在或已被删除</view>
+
+  <view class="card">
+    <view class="form-item">
+      <view class="form-label"><text class="req">*</text>入库数量（袋）</view>
+      <input class="form-input" type="number" placeholder="请输入入库数量" value="{{quantity}}" bindinput="onQuantityInput" />
+    </view>
+    <view class="form-item">
+      <view class="form-label">备注（选填）</view>
+      <input class="form-input" placeholder="如：采购入库 / 退货入库" value="{{remark}}" bindinput="onRemarkInput" />
+    </view>
+  </view>
+
+  <view class="btn btn-primary" bindtap="onSubmit">确认入库</view>
+</view>

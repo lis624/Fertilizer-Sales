@@ -1,0 +1,48 @@
+<view class="container create-container">
+  <view class="card">
+    <view class="card-title">客户信息（选填）</view>
+    <view class="form-item">
+      <view class="form-label">客户姓名 / 店名</view>
+      <input class="form-input" placeholder="不填默认为散客" value="{{customerName}}" bindinput="onCustomerNameInput" />
+    </view>
+    <view class="form-item">
+      <view class="form-label">联系电话</view>
+      <input class="form-input" type="number" placeholder="选填" value="{{customerPhone}}" bindinput="onCustomerPhoneInput" />
+    </view>
+    <view class="form-item">
+      <view class="form-label">备注</view>
+      <input class="form-input" placeholder="选填" value="{{remark}}" bindinput="onRemarkInput" />
+    </view>
+  </view>
+
+  <view class="card">
+    <view class="card-title">选择商品</view>
+    <input class="search" placeholder="搜索商品名称 / 品牌" value="{{keyword}}" bindinput="onSearch" />
+    <view wx:if="{{filteredList.length === 0}}" class="empty-small">
+      {{list.length === 0 ? '还没有商品，请先到「商品」页新增' : '没有找到相关商品'}}
+    </view>
+  </view>
+
+  <view wx:for="{{filteredList}}" wx:key="_id" class="card product-row">
+    <view class="row-info">
+      <view class="row-name">{{item.name}} <text class="row-spec">{{item.spec}}</text></view>
+      <view class="row-sub">¥{{item.salePrice}}/袋 · 库存 {{item.stock}} 袋</view>
+    </view>
+    <view class="stepper">
+      <view class="step-btn minus" wx:if="{{item.qty > 0}}" data-id="{{item._id}}" bindtap="onMinus">−</view>
+      <view class="step-qty" wx:if="{{item.qty > 0}}">{{item.qty}}</view>
+      <view class="step-btn plus {{item.qty >= item.stock ? 'disabled' : ''}}" data-id="{{item._id}}" bindtap="onPlus">＋</view>
+    </view>
+  </view>
+</view>
+
+<view class="bottom-bar">
+  <view class="bottom-left">
+    <view class="bottom-info">
+      已选 {{selectedCount}} 袋 ·
+      <text class="pay-status" bindtap="togglePayStatus">{{payStatus === 'paid' ? '已收款' : '未收款（赊账）'}}</text>
+    </view>
+    <view class="bottom-total">合计 <text class="total-num">¥{{totalAmount}}</text></view>
+  </view>
+  <view class="submit-btn {{selectedCount === 0 ? 'disabled' : ''}}" bindtap="onSubmit">提交订单</view>
+</view>

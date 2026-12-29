@@ -1,0 +1,47 @@
+const store = require('../../utils/store.js');
+const util = require('../../utils/util.js');
+
+Page({
+  data: {
+    filter: 'today',
+    list: [],
+    totalAmount: '0.00'
+  },
+
+  onShow() {
+    this.loadData();
+  },
+
+  onFilter(e) {
+    this.setData({ filter: e.currentTarget.dataset.filter }, () => this.loadData());
+  },
+
+  loadData() {
+    let orders = store.getOrders();
+    if (this.data.filter === 'today') {
+      const start = util.getTodayStart();
+      orders = orders.filter((o) => o.createTime >= start);
+    }
+
+    let total = 0;
+    const list = orders.map((o) => {
+      total += Number(o.totalAmount || 0);
+      const first = o.items[0];
+      const firstText = first ? first.name + ' ×' + first.quantity : '';
+      const summary = o.items.length > 1 ? firstText + ' 等 ' + o.items.length + ' 种商品' : firstText;
+      return Object.assign({}, o, {
+        itemsSummary: summary,
+        timeText: util.formatTime(o.createTime)
+      });
+    });
+
+    this.setData({
+      list,
+      totalAmount: (Math.round(total * 100) / 100).toFixed(2)
+    });
+  },
+
+  goDetail(e) {
+    wx.navigateTo({ url: '/pages/order/detail?id=' + e.currentTarget.dataset.id });
+  }
+});

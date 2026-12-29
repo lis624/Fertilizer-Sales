@@ -1,0 +1,28 @@
+<view class="container">
+  <view class="filter">
+    <view class="filter-item {{filter === 'today' ? 'active' : ''}}" data-filter="today" bindtap="onFilter">今日</view>
+    <view class="filter-item {{filter === 'all' ? 'active' : ''}}" data-filter="all" bindtap="onFilter">全部</view>
+  </view>
+
+  <view class="summary" wx:if="{{list.length > 0}}">共 {{list.length}} 笔订单 · 合计 ¥{{totalAmount}}</view>
+
+  <view wx:if="{{list.length === 0}}" class="empty">
+    <view>暂无订单</view>
+    <view class="empty-tip">去「开单」页创建第一笔销售订单</view>
+  </view>
+
+  <view wx:for="{{list}}" wx:key="_id" class="card" data-id="{{item._id}}" bindtap="goDetail">
+    <view class="order-top">
+      <view class="order-no">{{item.orderNo}}</view>
+      <view class="pay-badge {{item.payStatus === 'paid' ? 'paid' : 'unpaid'}}">{{item.payStatus === 'paid' ? '已收款' : '未收款'}}</view>
+    </view>
+    <view class="order-info">
+      <view class="order-customer">{{item.customerName}}<text wx:if="{{item.customerPhone}}"> · {{item.customerPhone}}</text></view>
+      <view class="order-amount">¥{{item.totalAmount}}</view>
+    </view>
+    <view class="order-bottom">
+      <view class="order-items">{{item.itemsSummary}}</view>
+      <view class="order-time">{{item.timeText}}</view>
+    </view>
+  </view>
+</view>

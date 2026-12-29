@@ -1,0 +1,84 @@
+.toolbar {
+  display: flex;
+  align-items: center;
+  margin-bottom: 20rpx;
+}
+
+.search {
+  flex: 1;
+  background: #fff;
+  border-radius: 12rpx;
+  height: 76rpx;
+  padding: 0 24rpx;
+  font-size: 28rpx;
+  margin-right: 16rpx;
+}
+
+.add-btn {
+  background: #2c8a3e;
+  color: #fff;
+  height: 76rpx;
+  line-height: 76rpx;
+  padding: 0 28rpx;
+  border-radius: 12rpx;
+  font-size: 28rpx;
+}
+
+.product-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.product-name {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #222;
+}
+
+.stock {
+  font-size: 26rpx;
+  color: #2c8a3e;
+}
+
+.stock-low {
+  color: #e64340;
+}
+
+.tag {
+  background: #ffeceb;
+  color: #e64340;
+  font-size: 20rpx;
+  padding: 2rpx 10rpx;
+  border-radius: 6rpx;
+  margin-left: 6rpx;
+}
+
+.product-meta {
+  color: #888;
+  font-size: 24rpx;
+  margin-top: 8rpx;
+}
+
+.product-price {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 16rpx;
+  font-size: 26rpx;
+}
+
+.cost {
+  color: #999;
+  font-size: 24rpx;
+}
+
+.product-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 20rpx;
+}
+
+.product-actions .btn-plain {
+  margin-left: 16rpx;
+}

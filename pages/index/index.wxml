@@ -1,0 +1,52 @@
+<view class="container">
+  <view class="hero">
+    <view class="hero-label">今日销售额（元）</view>
+    <view class="hero-amount">{{todayAmount}}</view>
+    <view class="hero-sub">今日共 {{todayOrders}} 笔订单</view>
+  </view>
+
+  <view class="stats">
+    <view class="stat-item">
+      <view class="stat-num">{{productCount}}</view>
+      <view class="stat-label">商品总数</view>
+    </view>
+    <view class="stat-item">
+      <view class="stat-num {{warningCount > 0 ? 'warn' : ''}}">{{warningCount}}</view>
+      <view class="stat-label">库存预警</view>
+    </view>
+    <view class="stat-item">
+      <view class="stat-num">{{todayOrders}}</view>
+      <view class="stat-label">今日订单</view>
+    </view>
+  </view>
+
+  <view class="card">
+    <view class="card-title">快捷操作</view>
+    <view class="actions">
+      <view class="action" bindtap="goCreateOrder">
+        <view class="action-icon">单</view>
+        <view class="action-name">销售开单</view>
+      </view>
+      <view class="action" bindtap="goAddProduct">
+        <view class="action-icon">商</view>
+        <view class="action-name">新增商品</view>
+      </view>
+      <view class="action" bindtap="goOrders">
+        <view class="action-icon">查</view>
+        <view class="action-name">订单查询</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="card">
+    <view class="card-title">库存预警<text class="count" wx:if="{{warningCount > 0}}">（{{warningCount}}）</text></view>
+    <view wx:if="{{warningList.length === 0}}" class="empty-small">库存充足，暂无预警</view>
+    <view wx:for="{{warningList}}" wx:key="_id" class="warning-item">
+      <view class="warning-info">
+        <view class="warning-name">{{item.name}}</view>
+        <view class="warning-stock">当前 {{item.stock}} 袋 · 预警值 {{item.warningStock}} 袋</view>
+      </view>
+      <view class="btn-plain" data-id="{{item._id}}" bindtap="goStockIn">去入库</view>
+    </view>
+  </view>
+</view>
