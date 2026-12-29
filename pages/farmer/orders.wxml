@@ -8,7 +8,10 @@
   <view wx:for="{{list}}" wx:key="_id" class="card" data-id="{{item._id}}" bindtap="goDetail">
     <view class="order-top">
       <view class="order-no">订单号 {{item.orderNo}}</view>
-      <view class="pay-badge {{item.status === 'returned' ? 'returned' : (item.payStatus === 'paid' ? 'paid' : 'unpaid')}}">{{item.status === 'returned' ? '已退货' : (item.payStatus === 'paid' ? '已收款' : '待付款')}}</view>
+      <view class="badges">
+        <view class="pay-badge {{item.statusCls}}">{{item.statusText}}</view>
+        <view class="pay-badge {{item.payStatus === 'paid' ? 'paid' : 'unpaid'}}" wx:if="{{item.status === 'normal'}}">{{item.payStatus === 'paid' ? '已收款' : '待付款'}}</view>
+      </view>
     </view>
     <view class="order-items">{{item.itemsSummary}}</view>
     <view class="order-bottom">

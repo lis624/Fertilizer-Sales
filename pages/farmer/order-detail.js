@@ -6,7 +6,10 @@ Page({
     order: null,
     timeText: '',
     payText: '',
-    canPay: false
+    statusText: '',
+    statusCls: 'pending',
+    canPay: false,
+    canCancel: false
   },
 
   onLoad(options) {
@@ -27,21 +30,67 @@ Page({
         wx.showToast({ title: '订单不存在', icon: 'none' });
         return;
       }
-      let payText = order.payStatus === 'paid' ? '已收款' : '待付款';
+      const progress = order.progress || 'pending';
+      const isNormal = order.status === 'normal';
+      let statusText = '待确认';
+      let statusCls = 'pending';
       if (order.status === 'returned') {
-        payText = '已退货';
+        statusText = '已退货';
+        statusCls = 'returned';
+      } else if (order.status === 'cancelled') {
+        statusText = '已取消';
+        statusCls = 'cancelled';
+      } else if (progress === 'delivering') {
+        statusText = '配送中';
+        statusCls = 'delivering';
+      } else if (progress === 'done') {
+        statusText = '已完成';
+        statusCls = 'done';
       }
-      const canPay = order.status !== 'returned' && order.payStatus !== 'paid' && !!order.customerOpenid;
+      const payText = order.payStatus === 'paid' ? '已收款' : '待付款';
+      const canPay = isNormal && order.payStatus !== 'paid' && !!order.customerOpenid;
+      const canCancel = isNormal && progress === 'pending' && order.payStatus !== 'paid';
       this.setData({
         order,
         timeText: util.formatTime(order.createTime),
         payText,
-        canPay
+        statusText,
+        statusCls,
+        canPay,
+        canCancel
       });
     } catch (e) {
       console.error('加载订单详情失败', e);
       wx.showToast({ title: '加载失败，请重试', icon: 'none' });
     }
+  },
+
+  // 取消订单：仅待确认且未收款可取消，库存自动退回
+  onCancelOrder() {
+    const that = this;
+    wx.showModal({
+      title: '取消订单',
+      content: '取消后商品库存会自动退回，确定取消该订单吗？',
+      confirmColor: '#e64340',
+      success: async function (res) {
+        if (!res.confirm) return;
+        wx.showLoading({ title: '处理中' });
+        try {
+          const r = await store.farmerCancelOrder(that.orderId);
+          wx.hideLoading();
+          if (!r.ok) {
+            wx.showToast({ title: r.message || '取消失败', icon: 'none' });
+            return;
+          }
+          wx.showToast({ title: '订单已取消', icon: 'success' });
+          that.loadData();
+        } catch (e) {
+          wx.hideLoading();
+          console.error('取消订单失败', e);
+          wx.showToast({ title: '取消订单失败，请重试', icon: 'none' });
+        }
+      }
+    });
   },
 
   // 发起微信支付：云函数统一下单后拉起收银台，最终结果以支付回调为准

@@ -14,10 +14,16 @@
   <view wx:for="{{list}}" wx:key="_id" class="card" data-id="{{item._id}}" bindtap="goDetail">
     <view class="order-top">
       <view class="order-no">{{item.orderNo}}</view>
-      <view class="pay-badge {{item.status === 'returned' ? 'returned' : (item.payStatus === 'paid' ? 'paid' : 'unpaid')}}">{{item.status === 'returned' ? '已退货' : (item.payStatus === 'paid' ? '已收款' : '未收款')}}</view>
+      <view class="badges">
+        <view class="pay-badge {{item.statusCls}}">{{item.statusText}}</view>
+        <view class="pay-badge {{item.payStatus === 'paid' ? 'paid' : 'unpaid'}}" wx:if="{{item.status === 'normal'}}">{{item.payStatus === 'paid' ? '已收款' : '未收款'}}</view>
+      </view>
     </view>
     <view class="order-info">
-      <view class="order-customer">{{item.customerName}}<text wx:if="{{item.customerPhone}}"> · {{item.customerPhone}}</text></view>
+      <view class="order-customer">
+        {{item.customerName}}<text wx:if="{{item.customerPhone}}"> · {{item.customerPhone}}</text>
+        <text class="farmer-tag" wx:if="{{item.source === 'farmer'}}">农户下单</text>
+      </view>
       <view class="order-amount">¥{{item.totalAmount}}</view>
     </view>
     <view class="order-bottom">

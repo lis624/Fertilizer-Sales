@@ -156,6 +156,46 @@ async function returnOrder(orderId) {
   }
 }
 
+// 管理端开始配送：待确认 -> 配送中
+async function startDelivery(orderId) {
+  try {
+    await callApi('startDelivery', { orderId });
+    return { ok: true };
+  } catch (e) {
+    return { ok: false, message: e.message || '操作失败' };
+  }
+}
+
+// 管理端完成订单：配送中 -> 已完成
+async function finishOrder(orderId) {
+  try {
+    await callApi('finishOrder', { orderId });
+    return { ok: true };
+  } catch (e) {
+    return { ok: false, message: e.message || '操作失败' };
+  }
+}
+
+// 管理端取消订单：仅待确认可取消，库存自动退回
+async function cancelOrder(orderId) {
+  try {
+    await callApi('cancelOrder', { orderId });
+    return { ok: true };
+  } catch (e) {
+    return { ok: false, message: e.message || '取消失败' };
+  }
+}
+
+// 农户取消自己的订单：仅待确认且未收款可取消
+async function farmerCancelOrder(orderId) {
+  try {
+    await callApi('farmerCancelOrder', { orderId });
+    return { ok: true };
+  } catch (e) {
+    return { ok: false, message: e.message || '取消失败' };
+  }
+}
+
 // 发起微信支付：返回 { ok, payment } 或 { ok:false, message }
 async function createPayment(orderId) {
   try {
@@ -198,6 +238,10 @@ module.exports = {
   createOrder,
   updatePayStatus,
   returnOrder,
+  startDelivery,
+  finishOrder,
+  cancelOrder,
+  farmerCancelOrder,
   createPayment,
   getCustomers,
   getCustomer,

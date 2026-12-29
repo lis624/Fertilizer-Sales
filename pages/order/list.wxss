@@ -55,6 +55,46 @@
   color: #888;
 }
 
+.pay-badge.cancelled {
+  background: #f0f0f0;
+  color: #888;
+}
+
+.pay-badge.pending {
+  background: #fff4e5;
+  color: #c87800;
+}
+
+.pay-badge.delivering {
+  background: #e8f1ff;
+  color: #3273dc;
+}
+
+.pay-badge.done {
+  background: #e8f5ea;
+  color: #2c8a3e;
+}
+
+.badges {
+  display: flex;
+  align-items: center;
+}
+
+.badges .pay-badge + .pay-badge {
+  margin-left: 8rpx;
+}
+
+.farmer-tag {
+  display: inline-block;
+  margin-left: 10rpx;
+  padding: 2rpx 10rpx;
+  font-size: 20rpx;
+  font-weight: 400;
+  color: #2c8a3e;
+  background: #e8f5ea;
+  border-radius: 6rpx;
+}
+
 .order-info {
   display: flex;
   justify-content: space-between;

@@ -31,7 +31,7 @@ Page({
       const products = await store.getProducts();
       const orders = await store.getOrders();
 
-      const todayOrders = orders.filter((o) => o.createTime >= todayStart && o.status !== 'returned');
+      const todayOrders = orders.filter((o) => o.createTime >= todayStart && o.status === 'normal');
       const todayAmount = todayOrders.reduce((sum, o) => sum + Number(o.totalAmount || 0), 0);
       const warningList = products.filter((p) => Number(p.stock) <= Number(p.warningStock || 0));
 

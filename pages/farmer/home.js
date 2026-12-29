@@ -14,6 +14,22 @@ Page({
     totalAmount: '0.00'
   },
 
+  onLoad() {
+    // 自动带出上次填写的收货信息
+    try {
+      const profile = wx.getStorageSync('farmerProfile') || {};
+      if (profile.customerName || profile.customerPhone || profile.address) {
+        this.setData({
+          customerName: profile.customerName || '',
+          customerPhone: profile.customerPhone || '',
+          address: profile.address || ''
+        });
+      }
+    } catch (e) {
+      console.error('读取收货信息失败', e);
+    }
+  },
+
   onShow() {
     this.initAndLoad();
   },
@@ -187,6 +203,18 @@ Page({
       }
 
       const orderId = res.order._id;
+
+      // 记住本次收货信息，下次进入自动带出
+      try {
+        wx.setStorageSync('farmerProfile', {
+          customerName: name,
+          customerPhone: phone,
+          address: this.data.address.trim()
+        });
+      } catch (e) {
+        console.error('保存收货信息失败', e);
+      }
+
       this.setData(
         {
           list: this.data.list.map((p) => Object.assign({}, p, { qty: 0 })),

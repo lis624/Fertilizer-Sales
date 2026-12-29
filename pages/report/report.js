@@ -37,7 +37,7 @@ Page({
     try {
       const start = this.getStart(this.data.period);
       const orders = (await store.getOrders()).filter(
-        (o) => o.createTime >= start && o.status !== 'returned'
+        (o) => o.createTime >= start && o.status === 'normal'
       );
 
       let amount = 0;

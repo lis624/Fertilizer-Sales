@@ -213,6 +213,7 @@ async function createOrder(payload, ctx) {
     totalCost: roundMoney(built.totalCost),
     payStatus: payload.payStatus === 'unpaid' ? 'unpaid' : 'paid',
     status: 'normal',
+    progress: 'pending',
     remark: (payload.remark || '').trim(),
     createTime: Date.now()
   };
@@ -252,10 +253,32 @@ async function farmerCreateOrder(payload, ctx) {
   const deducted = await deductStock(built.items);
   if (!deducted.ok) return deducted;
 
+  // 按手机号同步到管理端客户列表：已存在则关联，不存在则自动创建
+  let customerId = '';
+  try {
+    const cRes = await db.collection('customers').where({ phone: customerPhone }).limit(1).get();
+    if (cRes.data && cRes.data[0]) {
+      customerId = cRes.data[0]._id;
+    } else {
+      const cAdd = await db.collection('customers').add({
+        data: {
+          name: customerName,
+          phone: customerPhone,
+          level: 'retail',
+          remark: '农户端下单自动创建',
+          createTime: Date.now()
+        }
+      });
+      customerId = cAdd._id;
+    }
+  } catch (e) {
+    console.error('同步客户失败', e);
+  }
+
   const orderNo = genOrderNo();
   const data = {
     orderNo,
-    customerId: '',
+    customerId,
     customerName,
     customerPhone,
     customerOpenid: ctx.openid,
@@ -266,6 +289,7 @@ async function farmerCreateOrder(payload, ctx) {
     totalCost: roundMoney(built.totalCost),
     payStatus: 'unpaid',
     status: 'normal',
+    progress: 'pending',
     remark: (payload.remark || '').trim(),
     createTime: Date.now()
   };
@@ -323,11 +347,8 @@ async function updatePayStatus(payload, ctx) {
   return { ok: true, data: null };
 }
 
-async function returnOrder(payload, ctx) {
-  const order = await getDoc('orders', payload.orderId);
-  if (!order) return { ok: false, message: '订单不存在' };
-  if (order.status === 'returned') return { ok: false, message: '该订单已退货' };
-
+// 把订单里的商品数量加回库存，并写入一条入库流水
+async function restoreStockForOrder(order, operator, remarkPrefix) {
   const items = order.items || [];
   for (let i = 0; i < items.length; i++) {
     const oi = items[i];
@@ -343,15 +364,87 @@ async function returnOrder(payload, ctx) {
       productName: oi.name,
       type: 'in',
       quantity: oi.quantity,
-      operator: operatorName(ctx),
-      remark: '销售退货 ' + order.orderNo
+      operator,
+      remark: remarkPrefix + ' ' + order.orderNo
     });
   }
+}
 
+async function returnOrder(payload, ctx) {
+  const order = await getDoc('orders', payload.orderId);
+  if (!order) return { ok: false, message: '订单不存在' };
+  if (order.status === 'returned') return { ok: false, message: '该订单已退货' };
+  if (order.status !== 'normal') return { ok: false, message: '该订单已取消，无法退货' };
+
+  await restoreStockForOrder(order, operatorName(ctx), '销售退货');
   await db
     .collection('orders')
     .doc(payload.orderId)
     .update({ data: { status: 'returned', returnTime: Date.now() } });
+  return { ok: true, data: null };
+}
+
+// 开始配送：待确认 -> 配送中
+async function startDelivery(payload, ctx) {
+  const order = await getDoc('orders', payload.orderId);
+  if (!order) return { ok: false, message: '订单不存在' };
+  if (order.status !== 'normal') return { ok: false, message: '该订单已结束，无法操作' };
+  const progress = order.progress || 'pending';
+  if (progress !== 'pending') return { ok: false, message: '订单已开始配送或已完成' };
+
+  await db
+    .collection('orders')
+    .doc(payload.orderId)
+    .update({ data: { progress: 'delivering', deliveryTime: Date.now() } });
+  return { ok: true, data: null };
+}
+
+// 完成订单：配送中 -> 已完成
+async function finishOrder(payload, ctx) {
+  const order = await getDoc('orders', payload.orderId);
+  if (!order) return { ok: false, message: '订单不存在' };
+  if (order.status !== 'normal') return { ok: false, message: '该订单已结束，无法操作' };
+  const progress = order.progress || 'pending';
+  if (progress !== 'delivering') return { ok: false, message: '请先开始配送再完成订单' };
+
+  await db
+    .collection('orders')
+    .doc(payload.orderId)
+    .update({ data: { progress: 'done', finishTime: Date.now() } });
+  return { ok: true, data: null };
+}
+
+// 管理端取消订单：仅待确认订单可取消，库存自动退回
+async function cancelOrder(payload, ctx) {
+  const order = await getDoc('orders', payload.orderId);
+  if (!order) return { ok: false, message: '订单不存在' };
+  if (order.status !== 'normal') return { ok: false, message: '该订单已结束，无法取消' };
+  const progress = order.progress || 'pending';
+  if (progress !== 'pending') return { ok: false, message: '已开始配送的订单不能取消，请使用整单退货' };
+
+  await restoreStockForOrder(order, operatorName(ctx), '取消订单退回');
+  await db
+    .collection('orders')
+    .doc(payload.orderId)
+    .update({ data: { status: 'cancelled', cancelTime: Date.now() } });
+  return { ok: true, data: null };
+}
+
+// 农户取消自己的订单：仅待确认且未收款可取消，库存自动退回
+async function farmerCancelOrder(payload, ctx) {
+  const order = await getDoc('orders', payload.orderId);
+  if (!order) return { ok: false, message: '订单不存在' };
+  if (order.customerOpenid !== ctx.openid) return { ok: false, message: '无权操作该订单' };
+  if (order.status !== 'normal') return { ok: false, message: '该订单已结束，无法取消' };
+  const progress = order.progress || 'pending';
+  if (progress !== 'pending') return { ok: false, message: '订单已开始处理，无法取消，请联系经销商' };
+  if (order.payStatus === 'paid') return { ok: false, message: '订单已付款，如需取消请联系经销商' };
+
+  await restoreStockForOrder(order, '农户端', '农户取消订单');
+  await db
+    .collection('orders')
+    .doc(payload.orderId)
+    .update({ data: { status: 'cancelled', cancelTime: Date.now() } });
   return { ok: true, data: null };
 }
 
@@ -469,6 +562,9 @@ const handlers = {
   getOrders: staffOnly(getOrders),
   updatePayStatus: staffOnly(updatePayStatus),
   returnOrder: staffOnly(returnOrder),
+  startDelivery: staffOnly(startDelivery),
+  finishOrder: staffOnly(finishOrder),
+  cancelOrder: staffOnly(cancelOrder),
   getStockRecords: staffOnly(getStockRecords),
   addStockIn: staffOnly(addStockIn),
   saveProduct: staffOnly(saveProduct),
@@ -481,7 +577,8 @@ const handlers = {
   // 登录用户均可调用（内部再校验数据归属）
   getOrder,
   farmerCreateOrder,
-  farmerGetMyOrders
+  farmerGetMyOrders,
+  farmerCancelOrder
 };
 
 exports.main = async (event, context) => {
