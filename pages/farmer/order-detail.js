@@ -1,5 +1,6 @@
 const store = require('../../utils/store.js');
 const util = require('../../utils/util.js');
+const payConfig = require('../../utils/payConfig.js');
 
 Page({
   data: {
@@ -9,7 +10,10 @@ Page({
     statusText: '',
     statusCls: 'pending',
     canPay: false,
-    canCancel: false
+    canCancel: false,
+    payMode: payConfig.PAY_MODE,
+    payQrImage: payConfig.PAY_QR_IMAGE,
+    showPayQr: false
   },
 
   onLoad(options) {
@@ -93,7 +97,53 @@ Page({
     });
   },
 
-  // 发起微信支付：云函数统一下单后拉起收银台，最终结果以支付回调为准
+  // 个人收款码模式：打开收款码弹窗
+  onShowPayQr() {
+    this.setData({ showPayQr: true });
+  },
+
+  onClosePayQr() {
+    this.setData({ showPayQr: false });
+  },
+
+  // 阻止点击弹窗内容时关闭弹窗
+  noop() {},
+
+  // 复制订单号，方便农户付款时粘贴到备注
+  onCopyOrderNo() {
+    if (!this.data.order) return;
+    wx.setClipboardData({
+      data: this.data.order.orderNo,
+      success: function () {
+        wx.showToast({ title: '订单号已复制', icon: 'success' });
+      }
+    });
+  },
+
+  // 保存收款码图片到相册
+  onSaveQr() {
+    wx.getImageInfo({
+      src: payConfig.PAY_QR_IMAGE,
+      success: function (res) {
+        wx.saveImageToPhotosAlbum({
+          filePath: res.path,
+          success: function () {
+            wx.showToast({ title: '已保存到相册', icon: 'success' });
+          },
+          fail: function (err) {
+            console.log('保存收款码失败', err);
+            wx.showToast({ title: '保存失败，请长按图片保存', icon: 'none' });
+          }
+        });
+      },
+      fail: function (err) {
+        console.error('读取收款码图片失败', err);
+        wx.showToast({ title: '收款码未配置，请联系经销商', icon: 'none' });
+      }
+    });
+  },
+
+  // 微信支付模式：云函数统一下单后拉起收银台，最终结果以支付回调为准
   async onPay() {
     if (this.paying) return;
     this.paying = true;

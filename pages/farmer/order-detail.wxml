@@ -31,10 +31,27 @@
     </view>
   </view>
 
-  <view class="btn btn-primary pay-btn" wx:if="{{canPay}}" bindtap="onPay">立即支付</view>
+  <view class="btn btn-primary pay-btn" wx:if="{{canPay && payMode === 'wxpay'}}" bindtap="onPay">立即支付</view>
+  <view class="btn btn-primary pay-btn" wx:if="{{canPay && payMode === 'qrcode'}}" bindtap="onShowPayQr">扫码付款</view>
   <view class="cancel-btn" wx:if="{{canCancel}}" bindtap="onCancelOrder">取消订单</view>
 
   <view class="returned-tip" wx:if="{{order.status === 'returned'}}">该订单已退货</view>
   <view class="returned-tip" wx:elif="{{order.status === 'cancelled'}}">该订单已取消</view>
   <view class="contact-tip" wx:else>如需修改订单，请直接联系经销商</view>
+
+  <view class="pay-mask" wx:if="{{showPayQr}}" bindtap="onClosePayQr">
+    <view class="pay-modal" catchtap="noop">
+      <view class="pay-modal-title">微信扫码付款</view>
+      <view class="pay-modal-amount">应付 ¥{{order.totalAmount}}</view>
+      <view class="pay-order-no">订单号 {{order.orderNo}}<text class="copy-btn" bindtap="onCopyOrderNo">复制</text></view>
+      <image class="pay-qr" src="{{payQrImage}}" mode="aspectFit" show-menu-by-longpress="true" />
+      <view class="pay-modal-tip">1. 长按二维码识别付款，金额填写 ¥{{order.totalAmount}}</view>
+      <view class="pay-modal-tip">2. 点击「复制」复制订单号，付款时粘贴到收款备注，方便经销商确认</view>
+      <view class="pay-modal-tip">3. 付款后请告知经销商，收款状态由经销商确认</view>
+      <view class="pay-modal-actions">
+        <view class="pay-modal-btn plain" bindtap="onSaveQr">保存收款码</view>
+        <view class="pay-modal-btn primary" bindtap="onClosePayQr">关闭</view>
+      </view>
+    </view>
+  </view>
 </view>
