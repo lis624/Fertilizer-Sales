@@ -37,6 +37,7 @@
   <view class="btn btn-primary" wx:if="{{canPay}}" bindtap="onMarkPaid">标记为已收款</view>
   <view class="btn btn-primary action-btn" wx:if="{{canStart}}" bindtap="onStartDelivery">开始配送</view>
   <view class="btn btn-primary action-btn" wx:if="{{canFinish}}" bindtap="onFinishOrder">完成订单</view>
-  <view class="btn btn-danger return-btn" wx:if="{{canCancel}}" bindtap="onCancel">取消订单</view>
-  <view class="btn btn-danger return-btn" wx:if="{{canReturn}}" bindtap="onReturn">整单退货</view>
+  <view class="btn btn-danger return-btn" wx:if="{{canCancel && isAdmin}}" bindtap="onCancel">取消订单</view>
+  <view class="btn btn-danger return-btn" wx:if="{{canReturn && isAdmin}}" bindtap="onReturn">整单退货</view>
+  <view class="staff-tip" wx:if="{{!isAdmin && (canCancel || canReturn)}}">取消订单、整单退货仅管理员可操作</view>
 </view>

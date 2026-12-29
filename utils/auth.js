@@ -23,7 +23,15 @@ async function isStaff() {
   return role === 'admin' || role === 'staff';
 }
 
+// 判断当前登录用户是否管理员（细分权限：删除、退货、取消订单仅管理员可用）
+async function isAdmin() {
+  const app = getApp();
+  await app.ensureLogin();
+  return app.globalData.role === 'admin';
+}
+
 module.exports = {
   requireStaff,
-  isStaff
+  isStaff,
+  isAdmin
 };

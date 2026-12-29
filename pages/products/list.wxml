@@ -35,7 +35,7 @@
     <view class="product-actions">
       <view class="btn-plain" data-id="{{item._id}}" bindtap="goStockIn">入库</view>
       <view class="btn-plain" data-id="{{item._id}}" bindtap="goEdit">编辑</view>
-      <view class="btn-plain danger" data-id="{{item._id}}" bindtap="onDelete">删除</view>
+      <view class="btn-plain danger" wx:if="{{isAdmin}}" data-id="{{item._id}}" bindtap="onDelete">删除</view>
     </view>
   </view>
 </view>

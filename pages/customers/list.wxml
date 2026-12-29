@@ -20,7 +20,7 @@
     <view class="customer-meta" wx:if="{{item.remark}}">备注：{{item.remark}}</view>
     <view class="customer-actions" wx:if="{{!selectMode}}">
       <view class="btn-plain" data-id="{{item._id}}" catchtap="goEdit">编辑</view>
-      <view class="btn-plain danger" data-id="{{item._id}}" catchtap="onDelete">删除</view>
+      <view class="btn-plain danger" wx:if="{{isAdmin}}" data-id="{{item._id}}" catchtap="onDelete">删除</view>
     </view>
   </view>
 </view>

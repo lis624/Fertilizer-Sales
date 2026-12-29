@@ -16,7 +16,8 @@ Page({
     canStart: false,
     canFinish: false,
     canCancel: false,
-    canReturn: false
+    canReturn: false,
+    isAdmin: false
   },
 
   onLoad(options) {
@@ -25,6 +26,7 @@ Page({
 
   async onShow() {
     if (!(await auth.requireStaff())) return;
+    this.setData({ isAdmin: await auth.isAdmin() });
     this.loadData();
   },
 

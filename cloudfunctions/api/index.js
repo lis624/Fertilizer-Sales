@@ -82,6 +82,21 @@ function staffOnly(fn) {
   };
 }
 
+// 仅管理员可执行的接口包装（角色必须是 admin）
+function adminOnly(fn) {
+  return async (payload, ctx) => {
+    const staff = await getStaff(ctx.openid);
+    if (!staff) {
+      return { ok: false, code: 'NO_PERMISSION', message: '没有操作权限，仅管理员/店员可操作' };
+    }
+    if (staff.role !== 'admin') {
+      return { ok: false, code: 'NO_PERMISSION', message: '该操作仅管理员可执行' };
+    }
+    ctx.staff = staff;
+    return fn(payload, ctx);
+  };
+}
+
 function operatorName(ctx) {
   return (ctx.staff && ctx.staff.name) || '店员';
 }
@@ -561,18 +576,20 @@ const handlers = {
   createOrder: staffOnly(createOrder),
   getOrders: staffOnly(getOrders),
   updatePayStatus: staffOnly(updatePayStatus),
-  returnOrder: staffOnly(returnOrder),
   startDelivery: staffOnly(startDelivery),
   finishOrder: staffOnly(finishOrder),
-  cancelOrder: staffOnly(cancelOrder),
   getStockRecords: staffOnly(getStockRecords),
   addStockIn: staffOnly(addStockIn),
   saveProduct: staffOnly(saveProduct),
-  deleteProduct: staffOnly(deleteProduct),
   getCustomers: staffOnly(getCustomers),
   getCustomer: staffOnly(getCustomer),
   saveCustomer: staffOnly(saveCustomer),
-  deleteCustomer: staffOnly(deleteCustomer),
+
+  // 管理员专属接口：整单退货、取消订单、删除商品、删除客户
+  returnOrder: adminOnly(returnOrder),
+  cancelOrder: adminOnly(cancelOrder),
+  deleteProduct: adminOnly(deleteProduct),
+  deleteCustomer: adminOnly(deleteCustomer),
 
   // 登录用户均可调用（内部再校验数据归属）
   getOrder,

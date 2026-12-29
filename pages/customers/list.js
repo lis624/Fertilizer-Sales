@@ -5,7 +5,8 @@ Page({
   data: {
     keyword: '',
     list: [],
-    selectMode: false
+    selectMode: false,
+    isAdmin: false
   },
 
   onLoad(options) {
@@ -16,6 +17,7 @@ Page({
 
   async onShow() {
     if (!(await auth.requireStaff())) return;
+    this.setData({ isAdmin: await auth.isAdmin() });
     this.loadData();
   },
 
@@ -68,6 +70,10 @@ Page({
   },
 
   onDelete(e) {
+    if (!this.data.isAdmin) {
+      wx.showToast({ title: '仅管理员可删除客户', icon: 'none' });
+      return;
+    }
     const id = e.currentTarget.dataset.id;
     const that = this;
     wx.showModal({
