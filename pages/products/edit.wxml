@@ -37,6 +37,11 @@
     </view>
 
     <view class="form-item">
+      <view class="form-label">批发价（元/袋）</view>
+      <input class="form-input" type="digit" placeholder="不填则按零售价" value="{{form.wholesalePrice}}" data-field="wholesalePrice" bindinput="onInput" />
+    </view>
+
+    <view class="form-item">
       <view class="form-label">进货价（元/袋）</view>
       <input class="form-input" type="digit" placeholder="0.00" value="{{form.purchasePrice}}" data-field="purchasePrice" bindinput="onInput" />
     </view>

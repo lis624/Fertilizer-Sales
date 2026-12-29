@@ -50,6 +50,11 @@
   color: #e64340;
 }
 
+.pay-badge.returned {
+  background: #f0f0f0;
+  color: #888;
+}
+
 .order-info {
   display: flex;
   justify-content: space-between;

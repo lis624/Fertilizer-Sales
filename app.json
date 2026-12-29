@@ -6,7 +6,11 @@
     "pages/stock/in",
     "pages/order/create",
     "pages/order/list",
-    "pages/order/detail"
+    "pages/order/detail",
+    "pages/customers/list",
+    "pages/customers/edit",
+    "pages/stock/records",
+    "pages/report/report"
   ],
   "window": {
     "navigationBarBackgroundColor": "#2c8a3e",

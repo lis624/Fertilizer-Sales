@@ -36,6 +36,20 @@
         <view class="action-name">订单查询</view>
       </view>
     </view>
+    <view class="actions actions-second">
+      <view class="action" bindtap="goCustomers">
+        <view class="action-icon light">客</view>
+        <view class="action-name">客户管理</view>
+      </view>
+      <view class="action" bindtap="goStockRecords">
+        <view class="action-icon light">库</view>
+        <view class="action-name">库存流水</view>
+      </view>
+      <view class="action" bindtap="goReport">
+        <view class="action-icon light">表</view>
+        <view class="action-name">统计报表</view>
+      </view>
+    </view>
   </view>
 
   <view class="card">

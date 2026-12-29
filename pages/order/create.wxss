@@ -2,6 +2,35 @@
   padding-bottom: 280rpx;
 }
 
+.customer-select-row {
+  display: flex;
+  align-items: center;
+  margin-bottom: 20rpx;
+}
+
+.choose-btn {
+  padding: 10rpx 28rpx;
+  border-radius: 8rpx;
+  background: #2c8a3e;
+  color: #fff;
+  font-size: 26rpx;
+  margin-right: 16rpx;
+}
+
+.clear-btn {
+  padding: 10rpx 24rpx;
+  border-radius: 8rpx;
+  border: 1rpx solid #ccc;
+  color: #666;
+  font-size: 24rpx;
+  margin-right: 16rpx;
+}
+
+.level-hint {
+  font-size: 24rpx;
+  color: #2c8a3e;
+}
+
 .search {
   background: #f5f6f7;
   border-radius: 10rpx;

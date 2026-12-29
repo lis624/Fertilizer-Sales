@@ -2,7 +2,7 @@
   <view class="card">
     <view class="head">
       <view class="order-no">订单号 {{order.orderNo}}</view>
-      <view class="pay-badge {{order.payStatus === 'paid' ? 'paid' : 'unpaid'}}">{{order.payStatus === 'paid' ? '已收款' : '未收款'}}</view>
+      <view class="pay-badge {{order.status === 'returned' ? 'returned' : (order.payStatus === 'paid' ? 'paid' : 'unpaid')}}">{{order.status === 'returned' ? '已退货' : (order.payStatus === 'paid' ? '已收款' : '未收款')}}</view>
     </view>
     <view class="info-row"><text class="label">下单时间</text><text>{{timeText}}</text></view>
     <view class="info-row"><text class="label">客户</text><text>{{order.customerName}}</text></view>
@@ -26,5 +26,6 @@
     <view class="profit-row">预计毛利 ¥{{profit}}</view>
   </view>
 
-  <view class="btn btn-primary" wx:if="{{order.payStatus === 'unpaid'}}" bindtap="onMarkPaid">标记为已收款</view>
+  <view class="btn btn-primary" wx:if="{{order.status !== 'returned' && order.payStatus === 'unpaid'}}" bindtap="onMarkPaid">标记为已收款</view>
+  <view class="btn btn-danger return-btn" wx:if="{{order.status !== 'returned'}}" bindtap="onReturn">整单退货</view>
 </view>

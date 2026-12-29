@@ -26,6 +26,15 @@
   color: #e64340;
 }
 
+.pay-badge.returned {
+  background: #f0f0f0;
+  color: #888;
+}
+
+.return-btn {
+  margin-top: 20rpx;
+}
+
 .info-row {
   display: flex;
   justify-content: space-between;

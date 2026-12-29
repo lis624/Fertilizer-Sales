@@ -1,0 +1,55 @@
+.filter {
+  display: flex;
+  margin-bottom: 20rpx;
+}
+
+.filter-item {
+  padding: 10rpx 36rpx;
+  border-radius: 32rpx;
+  background: #fff;
+  color: #666;
+  font-size: 26rpx;
+  margin-right: 16rpx;
+}
+
+.filter-item.active {
+  background: #2c8a3e;
+  color: #fff;
+}
+
+.record-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.record-name {
+  font-size: 30rpx;
+  font-weight: 500;
+  color: #222;
+}
+
+.record-qty {
+  font-size: 30rpx;
+  font-weight: 700;
+}
+
+.record-qty.in {
+  color: #2c8a3e;
+}
+
+.record-qty.out {
+  color: #e64340;
+}
+
+.record-meta {
+  font-size: 24rpx;
+  color: #666;
+  margin-top: 10rpx;
+}
+
+.record-time {
+  font-size: 22rpx;
+  color: #aaa;
+  margin-top: 6rpx;
+}

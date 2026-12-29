@@ -1,19 +1,15 @@
 /**
- * 数据层
- * 第一阶段用本地缓存存储商品、库存流水、订单；
- * 数据结构与后续云数据库集合保持一致，接入云开发时只需替换这一层的实现。
+ * 数据层（云开发版）
+ * 集合：products 商品 / stock_records 库存流水 / orders 订单 / customers 客户
+ * 所有方法都是异步的，调用时需要 await 或 .then()
  */
 
-const PRODUCT_KEY = 'fs_products';
-const STOCK_KEY = 'fs_stock_records';
-const ORDER_KEY = 'fs_orders';
+function db() {
+  return wx.cloud.database();
+}
 
 function roundMoney(n) {
   return Math.round((Number(n) || 0) * 100) / 100;
-}
-
-function genId(prefix) {
-  return prefix + Date.now().toString(36) + Math.floor(Math.random() * 10000);
 }
 
 function genOrderNo() {
@@ -33,115 +29,123 @@ function genOrderNo() {
   );
 }
 
-function getList(key) {
-  return wx.getStorageSync(key) || [];
-}
-
-function setList(key, list) {
-  wx.setStorageSync(key, list);
+// 小程序端单次最多返回 20 条，这里循环把数据全部取完
+async function fetchAll(collectionName, options) {
+  const opts = options || {};
+  const MAX = 20;
+  let all = [];
+  while (true) {
+    let query = db().collection(collectionName);
+    if (opts.where) query = query.where(opts.where);
+    if (opts.orderBy) query = query.orderBy(opts.orderBy.field, opts.orderBy.type || 'desc');
+    const res = await query.skip(all.length).limit(MAX).get();
+    all = all.concat(res.data);
+    if (res.data.length < MAX) break;
+  }
+  return all;
 }
 
 /* ---------------- 商品 ---------------- */
 
-function getProducts() {
-  return getList(PRODUCT_KEY);
+async function getProducts() {
+  return fetchAll('products', { orderBy: { field: 'createTime', type: 'desc' } });
 }
 
-function getProduct(id) {
-  return getList(PRODUCT_KEY).find((p) => p._id === id) || null;
+async function getProduct(id) {
+  try {
+    const res = await db().collection('products').doc(id).get();
+    return res.data;
+  } catch (e) {
+    return null;
+  }
 }
 
 // 新增或修改商品：有 _id 为修改，无 _id 为新增
-function saveProduct(product) {
-  const list = getList(PRODUCT_KEY);
+async function saveProduct(product) {
+  const products = db().collection('products');
   if (product._id) {
-    const idx = list.findIndex((p) => p._id === product._id);
-    if (idx > -1) {
-      list[idx] = Object.assign({}, list[idx], product);
-    }
-  } else {
-    product._id = genId('p_');
-    product.createTime = Date.now();
-    list.unshift(product);
-    if (product.stock > 0) {
-      pushStockRecord({
-        productId: product._id,
-        productName: product.name,
-        type: 'in',
-        quantity: product.stock,
-        remark: '初始库存'
-      });
-    }
+    const id = product._id;
+    const data = Object.assign({}, product);
+    delete data._id;
+    await products.doc(id).update({ data });
+    return Object.assign({}, product);
   }
-  setList(PRODUCT_KEY, list);
-  return product;
+
+  const data = Object.assign({}, product, { createTime: Date.now() });
+  delete data._id;
+  const res = await products.add({ data });
+  const saved = Object.assign({}, data, { _id: res._id });
+
+  if (saved.stock > 0) {
+    await pushStockRecord({
+      productId: res._id,
+      productName: saved.name,
+      type: 'in',
+      quantity: saved.stock,
+      remark: '初始库存'
+    });
+  }
+  return saved;
 }
 
-function deleteProduct(id) {
-  setList(
-    PRODUCT_KEY,
-    getList(PRODUCT_KEY).filter((p) => p._id !== id)
-  );
+async function deleteProduct(id) {
+  await db().collection('products').doc(id).remove();
 }
 
 /* ---------------- 库存流水 ---------------- */
 
-function getStockRecords(productId) {
-  const list = getList(STOCK_KEY);
-  return productId ? list.filter((r) => r.productId === productId) : list;
+async function getStockRecords(productId) {
+  const opts = { orderBy: { field: 'createTime', type: 'desc' } };
+  if (productId) opts.where = { productId };
+  return fetchAll('stock_records', opts);
 }
 
-function pushStockRecord(record) {
-  const list = getList(STOCK_KEY);
-  list.unshift(
-    Object.assign(
-      {
-        _id: genId('s_'),
-        operator: '店员',
-        createTime: Date.now()
-      },
-      record
-    )
-  );
-  setList(STOCK_KEY, list);
+async function pushStockRecord(record) {
+  const data = Object.assign({ operator: '店员', createTime: Date.now() }, record);
+  return db().collection('stock_records').add({ data });
 }
 
 // 入库：增加库存并写一条流水
-function addStockIn(productId, quantity, remark) {
-  const products = getList(PRODUCT_KEY);
-  const product = products.find((p) => p._id === productId);
+async function addStockIn(productId, quantity, remark) {
+  const product = await getProduct(productId);
   if (!product) return { ok: false, message: '商品不存在' };
   if (!(quantity > 0)) return { ok: false, message: '入库数量必须大于 0' };
-  product.stock = roundMoney(product.stock + quantity);
-  setList(PRODUCT_KEY, products);
-  pushStockRecord({
+
+  const newStock = roundMoney(product.stock + quantity);
+  await db().collection('products').doc(productId).update({ data: { stock: newStock } });
+  await pushStockRecord({
     productId,
     productName: product.name,
     type: 'in',
     quantity,
     remark: remark || '采购入库'
   });
-  return { ok: true, product };
+  return { ok: true, product: Object.assign({}, product, { stock: newStock }) };
 }
 
 /* ---------------- 订单 ---------------- */
 
-function getOrders() {
-  return getList(ORDER_KEY);
+async function getOrders() {
+  return fetchAll('orders', { orderBy: { field: 'createTime', type: 'desc' } });
 }
 
-function getOrder(id) {
-  return getList(ORDER_KEY).find((o) => o._id === id) || null;
+async function getOrder(id) {
+  try {
+    const res = await db().collection('orders').doc(id).get();
+    return res.data;
+  } catch (e) {
+    return null;
+  }
 }
 
 /**
  * 创建销售订单并自动扣减库存
  * items: [{ productId, quantity, price }]
  */
-function createOrder({ customerName, customerPhone, items, remark, payStatus }) {
+async function createOrder({ customerId, customerName, customerPhone, items, remark, payStatus }) {
   if (!items || items.length === 0) return { ok: false, message: '请先选择商品' };
 
-  const products = getList(PRODUCT_KEY);
+  const products = await getProducts();
   const orderItems = [];
   let totalAmount = 0;
   let totalCost = 0;
@@ -171,51 +175,114 @@ function createOrder({ customerName, customerPhone, items, remark, payStatus }) 
   }
 
   // 扣减库存
-  orderItems.forEach((oi) => {
+  for (let i = 0; i < orderItems.length; i++) {
+    const oi = orderItems[i];
     const p = products.find((x) => x._id === oi.productId);
-    p.stock = roundMoney(p.stock - oi.quantity);
-  });
-  setList(PRODUCT_KEY, products);
+    await db()
+      .collection('products')
+      .doc(p._id)
+      .update({ data: { stock: roundMoney(p.stock - oi.quantity) } });
+  }
 
   const orderNo = genOrderNo();
-  const order = {
-    _id: genId('o_'),
+  const data = {
     orderNo,
+    customerId: customerId || '',
     customerName: (customerName || '').trim() || '散客',
     customerPhone: (customerPhone || '').trim(),
     items: orderItems,
     totalAmount: roundMoney(totalAmount),
     totalCost: roundMoney(totalCost),
     payStatus: payStatus === 'unpaid' ? 'unpaid' : 'paid',
+    status: 'normal',
     remark: (remark || '').trim(),
     createTime: Date.now()
   };
-
-  const orders = getList(ORDER_KEY);
-  orders.unshift(order);
-  setList(ORDER_KEY, orders);
+  const res = await db().collection('orders').add({ data });
+  const order = Object.assign({}, data, { _id: res._id });
 
   // 每个商品写一条出库流水
-  orderItems.forEach((oi) => {
-    pushStockRecord({
+  for (let i = 0; i < orderItems.length; i++) {
+    const oi = orderItems[i];
+    await pushStockRecord({
       productId: oi.productId,
       productName: oi.name,
       type: 'out',
       quantity: oi.quantity,
       remark: '销售开单 ' + orderNo
     });
-  });
+  }
 
   return { ok: true, order };
 }
 
-function updatePayStatus(orderId, payStatus) {
-  const orders = getList(ORDER_KEY);
-  const order = orders.find((o) => o._id === orderId);
-  if (!order) return null;
-  order.payStatus = payStatus;
-  setList(ORDER_KEY, orders);
-  return order;
+async function updatePayStatus(orderId, payStatus) {
+  await db().collection('orders').doc(orderId).update({ data: { payStatus } });
+}
+
+// 整单退货：商品数量加回库存，订单标记为已退货
+async function returnOrder(orderId) {
+  const order = await getOrder(orderId);
+  if (!order) return { ok: false, message: '订单不存在' };
+  if (order.status === 'returned') return { ok: false, message: '该订单已退货' };
+
+  for (let i = 0; i < order.items.length; i++) {
+    const oi = order.items[i];
+    const p = await getProduct(oi.productId);
+    if (p) {
+      await db()
+        .collection('products')
+        .doc(p._id)
+        .update({ data: { stock: roundMoney(p.stock + oi.quantity) } });
+    }
+    await pushStockRecord({
+      productId: oi.productId,
+      productName: oi.name,
+      type: 'in',
+      quantity: oi.quantity,
+      remark: '销售退货 ' + order.orderNo
+    });
+  }
+
+  await db()
+    .collection('orders')
+    .doc(orderId)
+    .update({ data: { status: 'returned', returnTime: Date.now() } });
+  return { ok: true };
+}
+
+/* ---------------- 客户 ---------------- */
+
+async function getCustomers() {
+  return fetchAll('customers', { orderBy: { field: 'createTime', type: 'desc' } });
+}
+
+async function getCustomer(id) {
+  try {
+    const res = await db().collection('customers').doc(id).get();
+    return res.data;
+  } catch (e) {
+    return null;
+  }
+}
+
+async function saveCustomer(customer) {
+  const col = db().collection('customers');
+  if (customer._id) {
+    const id = customer._id;
+    const data = Object.assign({}, customer);
+    delete data._id;
+    await col.doc(id).update({ data });
+    return Object.assign({}, customer);
+  }
+  const data = Object.assign({}, customer, { createTime: Date.now() });
+  delete data._id;
+  const res = await col.add({ data });
+  return Object.assign({}, data, { _id: res._id });
+}
+
+async function deleteCustomer(id) {
+  await db().collection('customers').doc(id).remove();
 }
 
 module.exports = {
@@ -228,5 +295,10 @@ module.exports = {
   getOrders,
   getOrder,
   createOrder,
-  updatePayStatus
+  updatePayStatus,
+  returnOrder,
+  getCustomers,
+  getCustomer,
+  saveCustomer,
+  deleteCustomer
 };

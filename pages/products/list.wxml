@@ -25,7 +25,10 @@
     </view>
 
     <view class="product-price">
-      <text>零售价 <text class="price">¥{{item.salePrice}}</text></text>
+      <view>
+        <text>零售价 <text class="price">¥{{item.salePrice}}</text></text>
+        <text class="wholesale" wx:if="{{item.wholesalePrice > 0}}"> · 批发价 ¥{{item.wholesalePrice}}</text>
+      </view>
       <text class="cost">进货价 ¥{{item.purchasePrice}}</text>
     </view>
 

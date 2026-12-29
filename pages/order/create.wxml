@@ -1,6 +1,11 @@
 <view class="container create-container">
   <view class="card">
     <view class="card-title">客户信息（选填）</view>
+    <view class="customer-select-row">
+      <view class="choose-btn" bindtap="goSelectCustomer">{{customerId ? '更换客户' : '选择客户'}}</view>
+      <view class="clear-btn" wx:if="{{customerId}}" bindtap="clearCustomer">清除</view>
+      <view class="level-hint" wx:if="{{customerId}}">{{customerLevel === 'wholesale' ? '批发客户 · 适用批发价' : '零售客户 · 适用零售价'}}</view>
+    </view>
     <view class="form-item">
       <view class="form-label">客户姓名 / 店名</view>
       <input class="form-input" placeholder="不填默认为散客" value="{{customerName}}" bindinput="onCustomerNameInput" />
@@ -26,7 +31,7 @@
   <view wx:for="{{filteredList}}" wx:key="_id" class="card product-row">
     <view class="row-info">
       <view class="row-name">{{item.name}} <text class="row-spec">{{item.spec}}</text></view>
-      <view class="row-sub">¥{{item.salePrice}}/袋 · 库存 {{item.stock}} 袋</view>
+      <view class="row-sub">¥{{item.price}}/袋（{{item.priceLabel}}） · 库存 {{item.stock}} 袋</view>
     </view>
     <view class="stepper">
       <view class="step-btn minus" wx:if="{{item.qty > 0}}" data-id="{{item._id}}" bindtap="onMinus">−</view>

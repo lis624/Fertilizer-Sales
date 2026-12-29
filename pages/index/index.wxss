@@ -93,6 +93,17 @@
   color: #333;
 }
 
+.actions-second {
+  margin-top: 16rpx;
+}
+
+.action-icon.light {
+  background: #fff;
+  color: #2c8a3e;
+  border: 1rpx solid #2c8a3e;
+  line-height: 70rpx;
+}
+
 .count {
   font-size: 24rpx;
   color: #e64340;

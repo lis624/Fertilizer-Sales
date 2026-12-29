@@ -10,9 +10,19 @@ Page({
     this.loadData();
   },
 
-  loadData() {
+  async loadData() {
+    try {
+      this.allProducts = await store.getProducts();
+      this.applyFilter();
+    } catch (e) {
+      console.error('加载商品失败', e);
+      wx.showToast({ title: '加载失败，请检查云环境', icon: 'none' });
+    }
+  },
+
+  applyFilter() {
     const keyword = this.data.keyword.trim();
-    let list = store.getProducts();
+    let list = this.allProducts || [];
     if (keyword) {
       list = list.filter((p) => {
         const text = (p.name || '') + ' ' + (p.brand || '') + ' ' + (p.category || '');
@@ -24,7 +34,7 @@ Page({
 
   onSearch(e) {
     this.setData({ keyword: e.detail.value });
-    this.loadData();
+    this.applyFilter();
   },
 
   goAdd() {
@@ -46,11 +56,16 @@ Page({
       title: '确认删除',
       content: '删除后该商品将不再显示，确定删除吗？',
       confirmColor: '#e64340',
-      success(res) {
+      success: async function (res) {
         if (res.confirm) {
-          store.deleteProduct(id);
-          wx.showToast({ title: '已删除', icon: 'none' });
-          that.loadData();
+          try {
+            await store.deleteProduct(id);
+            wx.showToast({ title: '已删除', icon: 'none' });
+            that.loadData();
+          } catch (err) {
+            console.error('删除失败', err);
+            wx.showToast({ title: '删除失败，请重试', icon: 'none' });
+          }
         }
       }
     });

@@ -1,0 +1,18 @@
+<view class="container">
+  <view class="filter">
+    <view class="filter-item {{filter === 'all' ? 'active' : ''}}" data-filter="all" bindtap="onFilter">全部</view>
+    <view class="filter-item {{filter === 'in' ? 'active' : ''}}" data-filter="in" bindtap="onFilter">入库</view>
+    <view class="filter-item {{filter === 'out' ? 'active' : ''}}" data-filter="out" bindtap="onFilter">出库</view>
+  </view>
+
+  <view wx:if="{{list.length === 0}}" class="empty">暂无库存流水</view>
+
+  <view wx:for="{{list}}" wx:key="_id" class="card record-card">
+    <view class="record-top">
+      <view class="record-name">{{item.productName}}</view>
+      <view class="record-qty {{item.type === 'in' ? 'in' : 'out'}}">{{item.type === 'in' ? '+' : '-'}}{{item.quantity}} 袋</view>
+    </view>
+    <view class="record-meta">{{item.type === 'in' ? '入库' : '出库'}} · {{item.remark}}</view>
+    <view class="record-time">{{item.timeText}}</view>
+  </view>
+</view>

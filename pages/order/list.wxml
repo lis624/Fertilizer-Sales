@@ -14,7 +14,7 @@
   <view wx:for="{{list}}" wx:key="_id" class="card" data-id="{{item._id}}" bindtap="goDetail">
     <view class="order-top">
       <view class="order-no">{{item.orderNo}}</view>
-      <view class="pay-badge {{item.payStatus === 'paid' ? 'paid' : 'unpaid'}}">{{item.payStatus === 'paid' ? '已收款' : '未收款'}}</view>
+      <view class="pay-badge {{item.status === 'returned' ? 'returned' : (item.payStatus === 'paid' ? 'paid' : 'unpaid')}}">{{item.status === 'returned' ? '已退货' : (item.payStatus === 'paid' ? '已收款' : '未收款')}}</view>
     </view>
     <view class="order-info">
       <view class="order-customer">{{item.customerName}}<text wx:if="{{item.customerPhone}}"> · {{item.customerPhone}}</text></view>

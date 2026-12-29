@@ -1,7 +1,18 @@
+const ENV_ID = 'fertilizer-sales-d9ekbs6b40470e2';
+
 App({
   onLaunch() {
-    // 第一阶段数据存在本地缓存；后续接入云开发后在这里初始化云环境
-    console.log('化肥销售系统启动');
+    if (!wx.cloud) {
+      console.error('当前基础库版本过低，无法使用云能力');
+      return;
+    }
+    wx.cloud.init({
+      env: ENV_ID,
+      traceUser: true
+    });
+    console.log('化肥销售系统启动，云环境：' + ENV_ID);
   },
-  globalData: {}
+  globalData: {
+    envId: ENV_ID
+  }
 });

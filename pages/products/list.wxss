@@ -73,6 +73,11 @@
   font-size: 24rpx;
 }
 
+.wholesale {
+  color: #2c8a3e;
+  font-size: 24rpx;
+}
+
 .product-actions {
   display: flex;
   justify-content: flex-end;

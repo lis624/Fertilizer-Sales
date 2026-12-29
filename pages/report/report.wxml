@@ -1,0 +1,40 @@
+<view class="container">
+  <view class="filter">
+    <view class="filter-item {{period === 'today' ? 'active' : ''}}" data-period="today" bindtap="onPeriod">今日</view>
+    <view class="filter-item {{period === 'week' ? 'active' : ''}}" data-period="week" bindtap="onPeriod">近7天</view>
+    <view class="filter-item {{period === 'month' ? 'active' : ''}}" data-period="month" bindtap="onPeriod">本月</view>
+  </view>
+
+  <view class="summary-card">
+    <view class="summary-item">
+      <view class="summary-num">¥{{summary.amount}}</view>
+      <view class="summary-label">销售额</view>
+    </view>
+    <view class="summary-item">
+      <view class="summary-num">{{summary.orderCount}}</view>
+      <view class="summary-label">订单数</view>
+    </view>
+    <view class="summary-item">
+      <view class="summary-num">¥{{summary.profit}}</view>
+      <view class="summary-label">毛利</view>
+    </view>
+    <view class="summary-item">
+      <view class="summary-num">{{summary.quantity}}</view>
+      <view class="summary-label">销量（袋）</view>
+    </view>
+  </view>
+
+  <view class="card">
+    <view class="card-title">热销商品 TOP 5</view>
+    <view wx:if="{{topProducts.length === 0}}" class="empty-small">该时段暂无销售数据</view>
+    <view wx:for="{{topProducts}}" wx:key="productId" class="top-row">
+      <view class="top-rank">{{index + 1}}</view>
+      <view class="top-info">
+        <view class="top-name">{{item.name}}</view>
+        <view class="top-sub">销量 {{item.quantity}} 袋 · 销售额 ¥{{item.amount}}</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="tip">已退货的订单不计入统计</view>
+</view>

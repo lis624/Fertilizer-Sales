@@ -5,8 +5,10 @@ Page({
     keyword: '',
     list: [],
     filteredList: [],
+    customerId: '',
     customerName: '',
     customerPhone: '',
+    customerLevel: 'retail',
     remark: '',
     payStatus: 'paid',
     selectedCount: 0,
@@ -17,14 +19,28 @@ Page({
     this.loadProducts();
   },
 
-  // 重新读取商品，保留已经选好的数量
-  loadProducts() {
-    const oldQty = {};
-    this.data.list.forEach((p) => {
-      if (p.qty > 0) oldQty[p._id] = p.qty;
-    });
-    const list = store.getProducts().map((p) => Object.assign({}, p, { qty: oldQty[p._id] || 0 }));
-    this.setData({ list }, () => this.applyFilter());
+  // 重新读取商品，保留已经选好的数量；按客户等级决定用零售价还是批发价
+  async loadProducts() {
+    try {
+      const products = await store.getProducts();
+      const oldQty = {};
+      this.data.list.forEach((p) => {
+        if (p.qty > 0) oldQty[p._id] = p.qty;
+      });
+      const isWholesale = this.data.customerLevel === 'wholesale';
+      const list = products.map((p) => {
+        const useWholesale = isWholesale && Number(p.wholesalePrice) > 0;
+        return Object.assign({}, p, {
+          qty: oldQty[p._id] || 0,
+          price: useWholesale ? p.wholesalePrice : p.salePrice,
+          priceLabel: useWholesale ? '批发价' : '零售价'
+        });
+      });
+      this.setData({ list }, () => this.applyFilter());
+    } catch (e) {
+      console.error('加载商品失败', e);
+      wx.showToast({ title: '加载商品失败，请检查云环境', icon: 'none' });
+    }
   },
 
   applyFilter() {
@@ -46,7 +62,7 @@ Page({
     this.data.list.forEach((p) => {
       if (p.qty > 0) {
         selectedCount += p.qty;
-        totalAmount += p.qty * Number(p.salePrice || 0);
+        totalAmount += p.qty * Number(p.price || 0);
       }
     });
     this.setData({
@@ -84,6 +100,38 @@ Page({
     this.setData({ keyword: e.detail.value }, () => this.applyFilter());
   },
 
+  goSelectCustomer() {
+    const that = this;
+    wx.navigateTo({
+      url: '/pages/customers/list?select=1',
+      events: {
+        selectCustomer(customer) {
+          that.setData(
+            {
+              customerId: customer._id,
+              customerName: customer.name || '',
+              customerPhone: customer.phone || '',
+              customerLevel: customer.level || 'retail'
+            },
+            () => that.loadProducts()
+          );
+        }
+      }
+    });
+  },
+
+  clearCustomer() {
+    this.setData(
+      {
+        customerId: '',
+        customerName: '',
+        customerPhone: '',
+        customerLevel: 'retail'
+      },
+      () => this.loadProducts()
+    );
+  },
+
   onCustomerNameInput(e) {
     this.setData({ customerName: e.detail.value });
   },
@@ -100,39 +148,58 @@ Page({
     this.setData({ payStatus: this.data.payStatus === 'paid' ? 'unpaid' : 'paid' });
   },
 
-  onSubmit() {
+  async onSubmit() {
+    if (this.submitting) return;
+
     const items = this.data.list
       .filter((p) => p.qty > 0)
-      .map((p) => ({ productId: p._id, quantity: p.qty, price: Number(p.salePrice) }));
+      .map((p) => ({ productId: p._id, quantity: p.qty, price: Number(p.price) }));
     if (items.length === 0) {
       wx.showToast({ title: '请先选择商品', icon: 'none' });
       return;
     }
 
-    const res = store.createOrder({
-      customerName: this.data.customerName,
-      customerPhone: this.data.customerPhone,
-      remark: this.data.remark,
-      payStatus: this.data.payStatus,
-      items
-    });
-    if (!res.ok) {
-      wx.showToast({ title: res.message, icon: 'none' });
-      return;
-    }
+    this.submitting = true;
+    wx.showLoading({ title: '提交中' });
+    try {
+      const res = await store.createOrder({
+        customerId: this.data.customerId,
+        customerName: this.data.customerName,
+        customerPhone: this.data.customerPhone,
+        remark: this.data.remark,
+        payStatus: this.data.payStatus,
+        items
+      });
+      wx.hideLoading();
+      if (!res.ok) {
+        wx.showToast({ title: res.message, icon: 'none' });
+        return;
+      }
 
-    wx.showToast({ title: '开单成功', icon: 'success' });
-    const orderId = res.order._id;
-    this.setData(
-      {
-        list: this.data.list.map((p) => Object.assign({}, p, { qty: 0 })),
-        customerName: '',
-        customerPhone: '',
-        remark: '',
-        payStatus: 'paid'
-      },
-      () => this.applyFilter()
-    );
-    setTimeout(() => wx.navigateTo({ url: '/pages/order/detail?id=' + orderId }), 500);
+      const orderId = res.order._id;
+      this.setData(
+        {
+          list: this.data.list.map((p) => Object.assign({}, p, { qty: 0 })),
+          customerId: '',
+          customerName: '',
+          customerPhone: '',
+          customerLevel: 'retail',
+          remark: '',
+          payStatus: 'paid'
+        },
+        () => {
+          this.applyFilter();
+          this.loadProducts();
+        }
+      );
+      wx.showToast({ title: '开单成功', icon: 'success' });
+      setTimeout(() => wx.navigateTo({ url: '/pages/order/detail?id=' + orderId }), 500);
+    } catch (e) {
+      wx.hideLoading();
+      console.error('开单失败', e);
+      wx.showToast({ title: '开单失败，请重试', icon: 'none' });
+    } finally {
+      this.submitting = false;
+    }
   }
 });

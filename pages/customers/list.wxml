@@ -1,0 +1,26 @@
+<view class="container">
+  <view class="toolbar">
+    <input class="search" placeholder="搜索客户姓名 / 电话" value="{{keyword}}" bindinput="onSearch" />
+    <view class="add-btn" bindtap="goAdd">＋ 新增</view>
+  </view>
+
+  <view wx:if="{{selectMode}}" class="hint">点一下客户即可带回开单页</view>
+
+  <view wx:if="{{list.length === 0}}" class="empty">
+    <view>{{keyword ? '没有找到相关客户' : '还没有客户'}}</view>
+    <view class="empty-tip">{{keyword ? '换个关键词试试' : '点击右上角「新增」录入客户'}}</view>
+  </view>
+
+  <view wx:for="{{list}}" wx:key="_id" class="card" data-id="{{item._id}}" bindtap="onTapCustomer">
+    <view class="customer-top">
+      <view class="customer-name">{{item.name}}</view>
+      <view class="level {{item.level === 'wholesale' ? 'wholesale' : ''}}">{{item.level === 'wholesale' ? '批发客户' : '零售客户'}}</view>
+    </view>
+    <view class="customer-meta" wx:if="{{item.phone}}">电话 {{item.phone}}</view>
+    <view class="customer-meta" wx:if="{{item.remark}}">备注：{{item.remark}}</view>
+    <view class="customer-actions" wx:if="{{!selectMode}}">
+      <view class="btn-plain" data-id="{{item._id}}" catchtap="goEdit">编辑</view>
+      <view class="btn-plain danger" data-id="{{item._id}}" catchtap="onDelete">删除</view>
+    </view>
+  </view>
+</view>
