@@ -153,9 +153,10 @@ Page({
   async onSubmit() {
     if (this.submitting) return;
 
+    // 只传商品和数量，价格由云函数按数据库中的商品信息计算
     const items = this.data.list
       .filter((p) => p.qty > 0)
-      .map((p) => ({ productId: p._id, quantity: p.qty, price: Number(p.price) }));
+      .map((p) => ({ productId: p._id, quantity: p.qty }));
     if (items.length === 0) {
       wx.showToast({ title: '请先选择商品', icon: 'none' });
       return;

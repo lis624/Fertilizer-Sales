@@ -98,6 +98,11 @@
   color: #e64340;
 }
 
+.pay-btn {
+  margin-top: 8rpx;
+  margin-bottom: 8rpx;
+}
+
 .returned-tip {
   text-align: center;
   font-size: 26rpx;
